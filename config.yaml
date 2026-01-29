@@ -1,0 +1,80 @@
+# MLE-STAR Configuration File
+# Based on arXiv:2506.15692
+
+# Run mode settings
+mode: "mle-star"
+
+# Task settings
+task: null  # task name to run
+data_dir: null  # path to task data directory (contains ./input folder)
+
+# Logging and workspace
+log_dir: ./logs
+workspace_dir: ./workspaces
+log_level: INFO
+
+# Execution settings
+exec:
+  timeout: 1800  # execution timeout in seconds per run
+  device: "0"  # GPU device ID
+  python: python
+
+# Sandbox settings for remote code execution
+sandbox:
+  enabled: True
+  url: "http://autoscale-yite:8080/run_code"
+  num_retries: 3
+  max_file_size_mb: 2000
+
+# LLM settings
+llm:
+  use_azure: True
+  model: "gpt-5"
+  temperature: 1  # gpt-5 requires temperature=1
+  max_tokens: 32768
+  api_key: ""  # uses AZURE_OPENAI_API_KEY env var if empty
+  azure_endpoint: "https://sfc-ml-sweden.openai.azure.com/"
+  azure_api_version: "2025-04-01-preview"
+
+# Web Search settings (Serper API)
+web_search:
+  enabled: True
+  api_key: ""  # uses SERPER_API_KEY env var if empty
+  num_results: 10  # number of search results to retrieve
+
+# MLE-STAR specific settings (matching paper notation)
+# Reference: arXiv:2506.15692
+mle_star:
+  # Phase 1: Initialization
+  num_models_to_retrieve: 5  # M - number of models to retrieve via web search
+  max_merge_iterations: 3     # max sequential merge iterations
+  
+  # Phase 2: Code Block Refinement
+  num_parallel_solutions: 2   # L - number of parallel solutions to refine
+  max_ablation_iterations: 3  # T - outer loop iterations (ablation → extract)
+  max_refinement_iterations: 5  # K - inner loop iterations (plan → code)
+  
+  # Phase 3: Ensemble
+  max_ensemble_iterations: 3  # R - ensemble strategy iterations
+  
+  # Robustness
+  max_debug_attempts: 3       # max debugging attempts per execution error
+  
+  # Subsampling (per paper: subsample to 30K for faster refinement)
+  max_train_samples: 30000
+  
+  # Termination
+  max_time: 10800  # 3 hours max total time
+
+# DSBench settings (for evaluation)
+dsbench:
+  task_dir: "/data/fshu/dsbench/data/task"
+  data_dir: "/data/fshu/dsbench/data/data_resplit"
+  answer_dir: "/data/fshu/dsbench/data/answers"
+  output_file: "prediction.csv"
+  possible_output_names:
+    - "prediction.csv"
+    - "submission.csv"
+    - "output.csv"
+    - "result.csv"
+

@@ -1,0 +1,46 @@
+# MLE-STAR Test Configuration (小参数快速测试)
+mode: "mle-star"
+
+log_dir: ./logs
+workspace_dir: ./workspaces
+log_level: INFO
+
+exec:
+  timeout: 600
+  device: "0"
+  python: python
+
+sandbox:
+  enabled: True
+  url: "http://autoscale-yite:8080/run_code"
+  num_retries: 3
+  max_file_size_mb: 500
+
+llm:
+  use_azure: True
+  model: "gpt-5"
+  temperature: 1
+  max_tokens: 16384
+  azure_endpoint: "https://sfc-ml-sweden.openai.azure.com/"
+  azure_api_version: "2025-04-01-preview"
+
+web_search:
+  enabled: True
+  num_results: 5
+
+# 快速测试参数
+mle_star:
+  num_models_to_retrieve: 2   # M=2 (小值快速测试)
+  max_merge_iterations: 1     # 只合并1次
+  num_parallel_solutions: 1   # L=1 (只生成1个solution)
+  max_ablation_iterations: 1  # T=1 (只做1轮ablation)
+  max_refinement_iterations: 2  # K=2 (每个code block最多优化2次)
+  max_ensemble_iterations: 1  # R=1 (只尝试1个ensemble策略)
+  max_debug_attempts: 2
+  max_time: 3600  # 1小时超时
+
+dsbench:
+  task_dir: "/data/fshu/dsbench/data/task"
+  data_dir: "/data/fshu/dsbench/data/data_resplit"
+  answer_dir: "/data/fshu/dsbench/data/answers"
+  output_file: "prediction.csv"

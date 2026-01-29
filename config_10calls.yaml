@@ -1,0 +1,68 @@
+# MLE-STAR Configuration - 10 Sandbox Calls Limit
+# 严格控制sandbox调用次数在10次以内
+
+mode: "mle-star"
+
+# Output paths (overridden by run_dsbench.py)
+log_dir: ./logs
+workspace_dir: ./workspaces
+output_dir: /data/fshu/dsagent/mle-star
+log_level: INFO
+
+exec:
+  timeout: 3600
+  device: "0"
+  python: python
+
+sandbox:
+  enabled: True
+  url: "http://autoscale-yite:8080/run_code"
+  num_retries: 3  # 减少重试次数
+  max_file_size_mb: 2000
+  max_calls: 10   # 硬限制10次
+
+llm:
+  use_azure: True
+  model: "gpt-5"
+  temperature: 1
+  max_tokens: 16384
+  azure_endpoint: "https://sfc-ml-sweden.openai.azure.com/"
+  azure_api_version: "2025-04-01-preview"
+
+web_search:
+  enabled: True
+  num_results: 5
+
+# MLE-STAR parameters optimized for 10 sandbox calls
+# 
+# Sandbox call breakdown:
+#   Phase 1 (Initialization):
+#     - Evaluation: 2 calls (M=2)
+#     - Merge: 1 call
+#     - Data Usage: 1 call
+#   Phase 2 (Refinement):
+#     - Ablation: 2 calls
+#     - Refinement: 3 calls (K=3)
+#   Phase 4 (Submission):
+#     - NOT COUNTED (up to 3 attempts with debug)
+#   Debug reserve: 1 call
+#   Total: 10 counted calls
+#
+mle_star:
+  num_models_to_retrieve: 2   # M=2
+  max_merge_iterations: 1     # 1 merge
+  num_parallel_solutions: 1   # L=1 (skip ensemble)
+  max_ablation_iterations: 1  # T=1
+  max_refinement_iterations: 3  # K=3 (增加1次，因为submission不计入了)
+  max_ensemble_iterations: 0  # R=0 (skip when L=1)
+  max_debug_attempts: 1       # 训练阶段debug重试
+  max_time: 3600
+
+# DSBench paths
+dsbench:
+  task_dir: "/data/fshu/dsbench/data/task"
+  data_dir: "/data/fshu/dsbench/data/data_resplit"
+  answer_dir: "/data/fshu/dsbench/data/answers"
+  output_dir: "/data/fshu/dsagent/mle-star"
+  output_file: "prediction.csv"
+
